@@ -1,5 +1,5 @@
 const light=['#1e3539','#ff6449','#64ef85','#ffd950','#71a6ff','#ff8bd7','#41f5db','#ffffff']
-const led=['#324751','#906652','#bd8459','#f9a262','#ffbd68','#ffcf78','#fff298','#fffccd']
+const led=['#314958','#305ca2','#3a82e9','#5db6ff','#77d5ff','#95e5ff','#a8eeff','#dcfbff']
 export function drawPanel(canvas,raw){
   const c=canvas.getContext('2d')
   if(canvas.dataset.grid===raw) return
@@ -11,9 +11,9 @@ export function drawPanel(canvas,raw){
     c.fillStyle=led[v]
     c.fillRect(x,y,6,6)
     if(v>3){
-      c.fillStyle='#ffc26124'
+      c.fillStyle='#47b9ff38'
       c.fillRect(x-2,y-2,10,10)
-      c.fillStyle='#fffbdc'
+      c.fillStyle='#e0fbff'
       c.fillRect(x+1,y+1,4,4)
     }
   }

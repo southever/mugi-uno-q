@@ -1,0 +1,81 @@
+{
+  "units": "mm",
+  "view": "Component side, USB-C to the left. Origin at lower left of board outline.",
+  "source": {
+    "step": [
+      "https://docs.arduino.cc/resources/models/ABX00162-step.zip",
+      "d8f8e950500d1d718ddaf7af3e86266c93747af66e2aeba69b7a4bd0a53ff10e"
+    ],
+    "cad": [
+      "https://docs.arduino.cc/static/757d9262f8a7b1c02a77636ec1906780/ABX00162-cad-files.zip",
+      "82eeb94932157ef5eda4a19acf09f0574927abca154a20f6ec29c68e6b355624"
+    ]
+  },
+  "pcb": [
+    68.58,
+    53.34,
+    1
+  ],
+  "holes": [
+    [
+      13.97,
+      2.54
+    ],
+    [
+      15.24,
+      50.8
+    ],
+    [
+      66.04,
+      7.62
+    ],
+    [
+      66.04,
+      35.56
+    ]
+  ],
+  "bore": 3.2,
+  "matrix_center": [
+    44.86,
+    12.474
+  ],
+  "ipc_exception": {
+    "D27091": [
+      57.24,
+      7.37
+    ]
+  },
+  "matrix_pitch": [
+    2.1,
+    2.0
+  ],
+  "matrix_extremes": [
+    [
+      32.26,
+      19.474
+    ],
+    [
+      57.46,
+      5.474
+    ]
+  ],
+  "rgb_centers": [
+    [
+      65.024,
+      44.069
+    ],
+    [
+      65.024,
+      42.164
+    ],
+    [
+      65.024,
+      45.974
+    ],
+    [
+      65.024,
+      47.879
+    ]
+  ],
+  "led_alignment_error": 0.2487
+}

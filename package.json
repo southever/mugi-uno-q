@@ -4,11 +4,13 @@
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",
+    "stand": "node tools/stand.mjs",
     "spec": "openspec"
   },
   "devDependencies": {
     "@fission-ai/openspec": "2.4.2",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
   },
   "dependencies": {
     "@fontsource/fusion-pixel-12px-proportional-sc": "5.3.1",
