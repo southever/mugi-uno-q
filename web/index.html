@@ -10,6 +10,7 @@
 <body data-mode="demo" data-online="no" data-scene="day">
 <main id="home">
   <canvas id="world" aria-label="海风吹过草地，头顶嫩芽的小橘猫在等你"></canvas>
+  <canvas id="actor" width="166" height="240" aria-hidden="true"></canvas>
   <header>
     <button id="profile" class="tile" data-dialog="album" aria-label="麦芽的陪伴记录">
       <canvas data-icon="pet"></canvas>
@@ -34,10 +35,24 @@
   <div id="timer" hidden>
     <button id="timeLeft" class="tile" data-dialog="timerPanel"><canvas data-icon="clock"></canvas><span>00:00</span></button>
   </div>
+  <div id="game" hidden>
+    <div id="playTip"></div>
+    <button id="target" aria-label="摘这颗星星"><canvas data-icon="star"></canvas></button>
+    <canvas id="pawCursor" data-icon="pet" aria-hidden="true" hidden></canvas>
+    <div id="round">
+      <div class="tile" id="starBar">
+        <span><canvas data-icon="star"></canvas><b id="caught" aria-live="polite">0</b></span>
+        <span><canvas data-icon="clock"></canvas><b id="seconds">30</b></span>
+        <span>纪录 <b id="best">0</b></span>
+      </div>
+      <button class="tile" data-act="leave" title="提前退出不记分">退出</button>
+    </div>
+  </div>
   <nav aria-label="跟麦芽玩">
     <button class="tile" data-act="pet"><canvas data-icon="pet"></canvas>摸摸</button>
     <button class="tile" data-act="fish"><canvas data-icon="fish"></canvas>喂鱼</button>
     <button class="tile" data-act="yarn"><canvas data-icon="yarn"></canvas>毛线球</button>
+    <button class="tile" data-act="game" title="用手掌或鼠标摘星星，限时 30 秒"><canvas data-icon="star"></canvas>摘星</button>
     <button class="tile" data-dialog="timerPanel"><canvas data-icon="focus"></canvas>专注</button>
     <button class="tile" data-dialog="guide"><canvas data-icon="guide"></canvas>手势</button>
   </nav>
@@ -74,7 +89,7 @@
     <div id="cameraPanel" hidden>
       <div class="row"><strong id="feedLabel">外接相机</strong><button id="privacy" class="toggle" role="switch" aria-checked="false" aria-label="允许视觉识别"><span></span></button></div>
       <p id="feedHint"></p>
-      <div id="viewer" hidden><img id="feed" alt="外接相机镜像预览" hidden><span id="feedStatus">等待实时画面</span></div>
+      <div id="viewer" hidden><img id="feed" alt="外接相机镜像预览" hidden><span id="aim" aria-hidden="true"></span><span id="feedStatus">等待实时画面</span></div>
       <button class="tile wide" id="showFeed">查看实时画面</button>
       <div id="liveInfo" class="note"></div>
       <p class="note" id="privacyNote"></p>
@@ -96,6 +111,7 @@
       <div class="record"><canvas data-icon="sprout"></canvas><strong id="nickname"></strong></div>
       <div class="row">亲密度<strong id="points"></strong></div>
       <div class="row">一起专注<strong id="totalTime"></strong></div>
+      <div class="row">摘星纪录<strong id="recordStars"></strong></div>
       <p id="explain" class="note"></p>
       <h3>最近的互动</h3>
       <div id="recent"></div>

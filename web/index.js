@@ -26,6 +26,7 @@ let data={connected:false},active=null,busy=false,last=clock(),seen=null,small=f
 let showing=false,reading=false,revision=0,epoch=0,toastId,connectedAt=0
 let theme='day',preference='auto',coast,p,point=[.5,.5],lastSceneCheck=-120
 const {canvas,context}=init('world')
+const actor=paint($('actor').getContext('2d'))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const panel=$('panel')
 const speech=$('speech')
@@ -79,6 +80,29 @@ setScene('auto')
 addEventListener('resize',resize)
 addEventListener('pointermove',e=>{point=[clamp(e.clientX/innerWidth),clamp(e.clientY/innerHeight)]})
 const fallback={pose:'idle',gaze:[.5,.5],age:0}
+const starPos=([x,y])=>[.1+.8*x/12,innerHeight<470?.29+.39*y/7:.247+.433*y/7]
+let shine=null
+function gameScene(pet,t,scale){
+  const {cursor,target}=pet.game
+  const [x,y]=starPos(target)
+  const [cx,cy]=cursor||target
+  cat(actor,83,181,reduced?1.8:t,{...pet,pose:'look',gaze:[cx/12,cy/7]})
+  if(!reduced){
+    for(let i=0;i<4;i++){
+      const a=t*1.9+i*Math.PI*.5
+      const r=scale*(14+Math.sin(4*t+i)*2)
+      p.star(x*canvas.width+Math.sin(a)*r,y*canvas.height+Math.cos(a)*r,i%2?'#fffeda':'#ffe85b',1+i%2)
+    }
+    if(shine&&t-shine.t<.52){
+      const f=(t-shine.t)/.52
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6,r=scale*(9+f*(i%2?20:33))
+        p.star(shine.x*canvas.width+Math.sin(a)*r,shine.y*canvas.height+Math.cos(a)*r+f*f*11,
+          ['#ffdf5e','#ff8876','#fffde0'][i%3],int((1-f)*3))
+      }
+    }
+  }
+}
 function render(){
   const t=clock()
   if(t-lastSceneCheck>30){lastSceneCheck=t;if(preference==='auto')setScene('auto')}
@@ -92,7 +116,9 @@ function render(){
   coast.paint(p,reduced?3:t)
   context.restore()
   const scale=Math.max(1,canvas.height/240)
-  cat(p,canvas.width/2,int(canvas.height*.755),reduced?1.8:t,pet,scale)
+  actor.c.clearRect(0,0,166,240)
+  if(pet.game)gameScene(pet,t,scale)
+  else cat(actor,83,181,reduced?1.8:t,pet)
 }
 
 const states={missing:'等待相机',dark:'画面过暗',stalled:'画面停滞',off:'相机已关',live:'相机在线',error:'相机异常',loading:'准备中',demo:'离线预览'}
@@ -109,6 +135,7 @@ function message(s,t){
   if(native&&!s.connected)return t<5?'我在找开发板……':'连接 UNO Q 就能玩啦'
   if(native&&!healthy(s))return '在等点阵回应……'
   const pet=s.pet
+  if(pet.pose==='party'&&pet.source==='stars')return pet.last_score?'摘到了 '+pet.last_score+' 颗星星！':'再来一局吧！'
   if(pet.pose==='look'&&pet.hand)return '你的手在这里！'
   if(lines[pet.pose])return lines[pet.pose]
   const prompts=['摸摸我的头吧','一起玩毛线球吗？','有点想吃小鱼……','海风好舒服呀']
@@ -120,6 +147,28 @@ function refresh(s){
   if(s.connected&&!data.connected)connectedAt=t
   const ok=!native||healthy(s)
   const working=ok&&pet.focus>0
+  const game=ok&&pet.game
+  const previous=data.pet?.game
+  show('game',!!game)
+  if(game){
+    if(previous&&game.score>previous.score) {
+      const [x,y]=starPos(previous.target)
+      shine={x,y,t}
+    }
+    const [x,y]=starPos(game.target)
+    show('pawCursor',!!game.cursor)
+    if(game.cursor){
+      const [a,b]=starPos(game.cursor)
+      $('pawCursor').style.left=a*100+'%';$('pawCursor').style.top=b*100+'%'
+    }
+    $('target').style.left=x*100+'%';$('target').style.top=y*100+'%'
+    label('caught',String(game.score))
+    label('seconds',timeText(game.left))
+    $('seconds').dataset.short=game.left<=5?'yes':'no'
+    label('best',String(pet.best))
+    show('playTip',game.score===0)
+    label('playTip',s.vision.state==='live'?'移动手掌碰星星，或直接点它':'点星星，看 30 秒能摘几颗')
+  }
   const tag=ok?pet.event:null
   if(seen!==null&&tag!==null&&tag!==seen&&pet.pose!=='idle')audio.play(pet.pose)
   const changed=tag!==seen
@@ -140,11 +189,11 @@ function refresh(s){
   }
   label('bond',ok?String(pet.bond):'–')
   show('timer',working)
-  show('speech',!working)
+  show('speech',!working&&!game)
   if(working){
     $('timeLeft').querySelector('span').textContent=timeText(pet.focus)
     label('countdown',timeText(pet.focus))
-  }else{
+  }else if(!game){
     const text=message(s,t)
     if(speech.textContent!==text||changed){
       label('speech',text)
@@ -154,8 +203,8 @@ function refresh(s){
   label('boardLabel',!native?'模拟':ok?'UNO Q':s.connected?'未响应':'未连接')
   drawPanel($('pixels'),ok?mcu.pixels:'')
   bulbs($('led1'),$('led2'),ok?mcu.leds:undefined)
-  for(const b of document.querySelectorAll('nav [data-act],#moves [data-act],#cat'))b.disabled=!ok||working
-  for(const b of document.querySelectorAll('#timerPanel [data-act]'))b.disabled=!ok
+  for(const b of document.querySelectorAll('nav [data-act],#moves [data-act],#cat'))b.disabled=!ok||working||!!game
+  for(const b of document.querySelectorAll('#timerPanel [data-act]'))b.disabled=!ok||!!game
   if(active)drawDialog(s)
 }
 function cameraInfo(s){
@@ -176,6 +225,7 @@ function cameraInfo(s){
   label('feedHint',!native?'当前是离线预览。打开 Mugi.exe 可以连接开发板和外接相机。':
     !s.connected?'请用 USB 数据线连接 UNO Q。':!healthy(s)?'点阵没有回应。请检查开发板，电脑已暂停相机转发。':hints[v.state]||'')
   const possible=enabled&&healthy(s)&&!v.direct&&s.relay==='open'
+  $('viewer').dataset.hand=valid&&s.pet.hand?'yes':'no'
   if(!possible&&showing)stopFeed()
   show('showFeed',!!possible)
   show('privacy',native)
@@ -185,13 +235,14 @@ function cameraInfo(s){
   let detail=''
   if(valid&&v.state==='live'){
     detail=(s.pet.hand?(names[s.pet.candidate]||'看见手掌'):s.pet.face?'看见正脸':'等待手势')+(v.fps?'  ·  '+v.fps.toFixed(1)+' 帧/秒':'')
+    if(showing)detail+=s.pet.hand?'，保持一秒再放下。':'，靠近一点，让整只手放进框里。'
   }
   label('liveInfo',detail)
 }
 function drawDialog(s) {
   const p=s.pet,ok=!native||healthy(s)
   if(active==='guide'){
-    label('guideHint',!native?'点击一个手势试演动作。预览页不会访问相机。':
+    label('guideHint',p?.game?'摘星时只跟随手掌，退出后可以试演手势。':!native?'点击一个手势试演动作。预览页不会访问相机。':
       !ok?'开发板还没有连接，稍后可以点按下方手势。':p.focus?'麦芽在陪你专注，结束计时后再试试。':
       s.vision.state!=='live'?'点击任一手势让麦芽试演。使用手势识别前，请检查相机。':'向镜头做个手势，停一秒再放下。也可以点击试演。')
   }else if(active==='timerPanel'){
@@ -219,6 +270,7 @@ function drawDialog(s) {
     label('nickname',!ok?'麦芽在等你':p.bond<10?'初次见面，叫我麦芽吧':p.bond<40?'熟悉的玩伴':p.bond<100?'海边好朋友':'形影不离的伙伴')
     label('points',ok?String(p.bond):'—')
     label('totalTime',ok?p.sessions+' 次 · '+p.minutes+' 分钟':'—')
+    label('recordStars',ok?(p.best||0)+' 颗':'—')
     label('explain',!native?'离线预览的记录会在关掉页面后清空。':'和麦芽玩会增进感情，8 秒内只记一次。每完成一次正式专注，亲密度再加 3。')
     const log=$('recent'),key=ok?'ok'+p.event:'offline'
     if(log.dataset.key!==key){
@@ -228,7 +280,7 @@ function drawDialog(s) {
         const row=document.createElement('div')
         const a=document.createElement('span'),b=document.createElement('span')
         a.textContent=actions[entry.motion]
-        b.textContent=({demo:'预览',timer:'计时结束',touch:'手动',hand:names[entry.gesture]})[entry.origin]
+        b.textContent=({demo:'预览',timer:'计时结束',touch:'手动',hand:names[entry.gesture],stars:'摘星结束'})[entry.origin]
         row.append(a,b);log.append(row)
       }
     }
@@ -296,6 +348,10 @@ document.addEventListener('click',e=>{
   else if(b.hasAttribute('data-close'))panel.close()
 })
 $('privacy').onclick=()=>command('vision',!data.pet.vision)
+$('target').onclick=()=>{
+  const g=data.pet?.game
+  if(g)command('point',[g.ticket,...g.target])
+}
 $('color').onclick=()=>command('color',!data.pet.color)
 $('brightness').oninput=e=>label('level',e.target.value)
 $('brightness').onchange=e=>command('brightness',Number(e.target.value))
@@ -314,7 +370,11 @@ $('scene').onclick=()=>setScene({day:'dusk',dusk:'night',night:'day'}[theme])
 $('sceneChoice').onchange=e=>setScene(e.target.value)
 document.addEventListener('keydown',e=>{
   if(e.repeat||panel.open||e.altKey||e.ctrlKey||e.metaKey)return
-  if(e.key>='1'&&e.key<='5'){document.querySelectorAll('nav button')[Number(e.key)-1]?.click()}
+  if(data.pet?.game){
+    if(e.key==='Escape')command('leave')
+    return
+  }
+  if(e.key>='1'&&e.key<='6'){document.querySelectorAll('nav button')[Number(e.key)-1]?.click()}
   if(e.key==='Escape'&&small)pin()
 })
 

@@ -74,6 +74,7 @@ class Tracker:
                 gesture=key,
                 confidence=round(confidence, 3) if confidence is not None else None,
                 gaze=[round(1 - x, 3), round(y, 3)],
+                palm=[round(1 - pts[9][0], 3), round(pts[9][1], 3)],
             )
         elif start >= self.next_face:
             self.next_face = start + 0.62

@@ -183,7 +183,7 @@ class Camera:
             self.dark = bool(result.get("dark"))
             self.gain = result.get("gain", 1.0)
             self.engine = "error" if result.get("error") else "ready"
-            self.pet.observe(result, now)
+            self.pet.observe(result, now, captured)
             if result.get("ms") is not None:
                 self.ms = result["ms"]
                 self.times.append(now)

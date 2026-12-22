@@ -17,7 +17,7 @@ export const moves=[
 ]
 export const names=Object.fromEntries(moves.map(([k,label])=>[k,label]))
 export const actions={...Object.fromEntries(moves.map(([,,act,pose])=>[pose,act])),
-  pet:'摸摸头',yarn:'扑毛线球',party:'放烟花',sleep:'睡着了',idle:'等你来玩',look:'看向你',focus:'安静读书',privacy:'休息中'}
+  pet:'摸摸头',yarn:'扑毛线球',party:'放烟花',sleep:'睡着了',idle:'等你来玩',look:'看向你',focus:'安静读书',privacy:'休息中',stars:'摘星星'}
 export const lines={
   wave:'嗨，看到你啦！',curl:'让我眯一小会儿',proud:'今天也很棒！',chase:'别动，我要扑啦！',
   hop:'再跳高一点！',fish:'好鲜的小鱼！',bubble:'咕噜，咕噜……',love:'也给你一颗心！',

@@ -29,8 +29,8 @@ const icon=await build({
     import {paint} from './web/pixels.js'
     const canvas=document.getElementById('mark')
     const p=paint(canvas.getContext('2d'))
-    cat(p,35,75,1.3,{pose:'idle',gaze:[.5,.5],age:0})`,resolveDir:process.cwd()},
+    cat(p,39,80,1.3,{pose:'idle',gaze:[.5,.5],age:0})`,resolveDir:process.cwd()},
   bundle:true,write:false,minify:true
 })
-writeFileSync('.local/mark.html','<!doctype html><style>body{margin:0}canvas{width:288px;image-rendering:pixelated}</style><canvas id=mark width=72 height=72></canvas><script>'+icon.outputFiles[0].text+'</script>')
+writeFileSync('.local/mark.html','<!doctype html><style>body{margin:0}canvas{width:288px;image-rendering:pixelated}</style><canvas id=mark width=88 height=88></canvas><script>'+icon.outputFiles[0].text+'</script>')
 console.log('dist/Mugi.html · '+Math.ceil(Buffer.byteLength(html)/1024)+' KiB')

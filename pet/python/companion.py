@@ -5,6 +5,8 @@ import math
 from collections import deque
 from pathlib import Path
 
+from stars import Stars
+
 POSES = (
     "idle",
     "look",
@@ -22,6 +24,7 @@ POSES = (
     "privacy",
     "pet",
     "yarn",
+    "stars",
 )
 MOVES = dict(
     palm="wave",
@@ -90,11 +93,16 @@ class GestureGate:
 class Companion:
     def __init__(self, now, store=None):
         self.store = Path(store) if store else None
-        self.memory = dict(vision=True, color=True, brightness=5, bond=0, sessions=0, minutes=0)
+        self.memory = dict(
+            vision=True, color=True, brightness=5, bond=0, sessions=0, minutes=0, best=0
+        )
+        self.game = None
+        self.last_score = 0
         self.store_error = False
         if self.store and self.store.exists():
             try:
                 saved = json.loads(self.store.read_bytes())
+                saved.setdefault("best", 0)  # Upgrade saves made before the first game.
                 for k, default in self.memory.items():
                     if type(saved.get(k)) is not type(default) or saved[k] < 0:
                         raise ValueError(k)
@@ -133,6 +141,8 @@ class Companion:
         return self.memory["vision"]
 
     def forget_view(self):
+        if self.game:
+            self.game.clear()
         self.gate = GestureGate()
         self.last_seen = self.last_observation = self.last_hand = self.last_face = -100.0
         self.faces = 0
@@ -155,7 +165,28 @@ class Companion:
 
     def command(self, action, value, now):
         self.tick(now)
-        if action in MANUAL:
+        if self.game and action in (*MANUAL, "focus", "game"):
+            raise ValueError("请先结束摘星")
+        if action == "game":
+            if self.focus_end:
+                raise ValueError("专注中，请先结束本次计时")
+            self.forget_view()
+            self.until = 0.0
+            self.event += 1
+            self.game = Stars(now, self.event)
+            self.origin, self.key = "stars", None
+            self.last_action = self.last_target = now
+        elif action == "point":
+            if self.game and self.game.click(value, now):
+                self.event += 1
+                self.last_action = now
+        elif action == "leave":
+            if self.game:
+                self.game = None
+                self.last_target = now
+                self.event += 1
+                self.origin = "leave"
+        elif action in MANUAL:
             if self.focus_end:
                 raise ValueError("专注中，请先结束本次计时")
             self.trigger(action, now, "touch")
@@ -190,7 +221,7 @@ class Companion:
         else:
             raise ValueError("未知动作")
 
-    def observe(self, obs, now):
+    def observe(self, obs, now, captured=None):
         if not self.enabled:
             return
         if obs.get("error") or obs.get("dark"):
@@ -200,6 +231,15 @@ class Companion:
             self.forget_view()
         self.last_observation = now
         hand = bool(obs.get("hand"))
+        if self.game:
+            if hand:
+                self.last_hand = now
+            if self.game.observe(
+                obs.get("palm") if hand else None, now if captured is None else captured, now
+            ):
+                self.event += 1
+                self.last_action = now
+            return
         key = obs.get("gesture") if hand else None
         self.candidate = key if key in MOVES else None
         self.quality = obs.get("confidence") if self.candidate else None
@@ -221,6 +261,14 @@ class Companion:
             self.trigger(MOVES[fire], now, "hand", fire)
 
     def tick(self, now):
+        if self.game and now >= self.game.end:
+            self.last_score = self.game.score
+            self.game = None
+            if self.last_score > 0:
+                self.memory["best"] = max(self.last_score, self.memory["best"])
+                self.memory["bond"] += 1
+                self.save()
+            self.trigger("party", now, "stars")
         if self.focus_end and now >= self.focus_end:
             if self.focus_len >= 60:
                 self.memory["minutes"] += self.focus_len // 60
@@ -234,6 +282,8 @@ class Companion:
 
     def pose(self, now):
         self.tick(now)
+        if self.game:
+            return "stars"
         if self.focus_end:
             return "focus"
         if now < self.until:
@@ -251,6 +301,21 @@ class Companion:
 
     def packet(self, now):
         pose = self.pose(now)
+        if self.game:
+            cursor = self.game.pointer(now) or [13, 0]
+            x, y = self.game.target
+            return bytes(
+                (
+                    1,
+                    POSES.index(pose),
+                    self.event & 255,
+                    round(cursor[0]),
+                    round(cursor[1]),
+                    self.memory["brightness"],
+                    13 * y + x,
+                    int(self.memory["color"]),
+                )
+            )
         follow = now - self.last_seen < 1.75
         gx = round(self.gaze[0] * 5 - 2.5) if follow else 0
         gy = round(self.gaze[1] * 3 - 1.5) if follow else 0
@@ -289,6 +354,8 @@ class Companion:
             store_error=self.store_error,
             history=list(self.history),
             focus=math.ceil(max(0.0, self.focus_end - now)),
+            game=self.game.status(now) if self.game else None,
+            last_score=self.last_score,
             duration=self.focus_len,
             uptime=int(now - self.boot),
         )

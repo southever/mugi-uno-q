@@ -7,7 +7,7 @@
 // No Arduino dependencies here. The very same renderer runs in the host tests.
 struct Mugi {
   enum Pose : uint8_t { IDLE, LOOK, DOZE, WAVE, CURL, PROUD, CHASE, HOP,
-                         FISH, BUBBLE, LOVE, FOCUS, PARTY, PRIVACY, PET, YARN };
+                         FISH, BUBBLE, LOVE, FOCUS, PARTY, PRIVACY, PET, YARN, STARS };
   enum Light : uint8_t { OFF=0, RED=1, GREEN=2, GOLD=3, BLUE=4, PINK=5, AQUA=6 };
   uint8_t pixels[104] = {};
   uint8_t pose=IDLE, seq=0, left=0, right=0;
@@ -17,10 +17,11 @@ struct Mugi {
   bool color=true;
 
   bool accept(const uint8_t *p, size_t n, uint32_t now) {
-    if (n != 8 || p[0]!=1 || p[1]>YARN || p[3]>4 || p[4]>2 ||
-        p[5]<1 || p[5]>7 || p[6]>100 || p[7]>1) return false;
+    if (n != 8 || p[0]!=1 || p[1]>STARS || p[5]<1 || p[5]>7 || p[7]>1) return false;
+    bool stars=p[1]==STARS;
+    if (stars ? (p[3]>13 || p[4]>7 || p[6]>103) : (p[3]>4 || p[4]>2 || p[6]>100)) return false;
     if (pose!=p[1] || seq!=p[2]) since=now;
-    pose=p[1]; seq=p[2]; gx=int(p[3])-2; gy=int(p[4])-1;
+    pose=p[1]; seq=p[2]; gx=int(p[3])-(stars?0:2); gy=int(p[4])-(stars?0:1);
     brightness=p[5]; progress=p[6]; color=p[7]!=0; last=now;
     return true;
   }
@@ -187,6 +188,17 @@ struct Mugi {
         stamp(1+frame%8,0,"#.#/+#.",6);
         if (frame%6<3) left=PINK;
         break;
+      case STARS: {
+        // Field 6 addresses the star. Column 13 means there is no hand.
+        sparkle(progress%13,progress/13,1+(frame/2)%2);
+        if (gx<13) {
+          dot(gx,gy,7);
+          dot(gx-1,gy+1,3);
+          dot(gx+1,gy+1,3);
+        }
+        if (t<300) left=right=GOLD;
+        break;
+      }
       case YARN: {
         const int ramp=frame%18;
         int x=ramp<10 ? ramp : 18-ramp;

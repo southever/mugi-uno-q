@@ -1,7 +1,7 @@
 // A few quiet, short notes, enabled only by a deliberate click.
 const notes={pet:[659,880],fish:[587,494,784],yarn:[392,494,587,494],hop:[523,784,1047],
   wave:[659,784],proud:[784,988,1175],curl:[523,392],love:[659,880,988],bubble:[988,1175,1319],
-  chase:[784,1175],focus:[392,587],party:[523,659,784,1047,1319,1568]}
+  chase:[784,1175],focus:[392,587],stars:[1047,1568],party:[523,659,784,1047,1319,1568]}
 export class Chime {
   on=false
   async toggle(){

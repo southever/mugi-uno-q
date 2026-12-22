@@ -13,7 +13,7 @@ int main(int argc, char **argv) {
     for (int i=0;i<104;i++) printf("%d", p.pixels[i]);
     return 0;
   }
-  for (uint8_t pose=0;pose<=Mugi::YARN;pose++) {
+  for (uint8_t pose=0;pose<=Mugi::STARS;pose++) {
     msg[1]=pose;
     int varied=0;
     for (int br=1;br<8;br++) {
@@ -39,7 +39,21 @@ int main(int argc, char **argv) {
     assert(varied>0);
   }
   assert(!p.accept(msg,7,0));
-  msg[1]=16;
+  msg[1]=Mugi::STARS;
+  msg[3]=13; msg[4]=7; msg[5]=6;
+  for (int i=0;i<104;i++) {
+    msg[6]=i;
+    assert(p.accept(msg,8,7));
+    p.tick(10);
+    assert(p.pixels[i]==6);
+  }
+  msg[6]=104;
+  assert(!p.accept(msg,8,0));
+  msg[6]=95; msg[3]=14;
+  assert(!p.accept(msg,8,0));
+  msg[3]=0; msg[4]=8;
+  assert(!p.accept(msg,8,0));
+  msg[4]=0; msg[1]=17;
   assert(!p.accept(msg,8,0));
   msg[1]=Mugi::LOVE; msg[7]=0;
   assert(p.accept(msg,8,0xfffffff0));
@@ -47,5 +61,5 @@ int main(int argc, char **argv) {
   assert(p.pose==Mugi::LOVE && p.left==0 && p.right==0);
   p.tick(3900);
   assert(p.pose==Mugi::IDLE);
-  puts("16 poses x 7 intensities x 15 gazes x 411 ticks | packets, wrap, watchdog OK");
+  puts("17 poses x 7 intensities x 15 gazes x 411 ticks | 104 targets, packets, wrap, watchdog OK");
 }

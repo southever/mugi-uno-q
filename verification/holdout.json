@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "test_subjects": 638,
+    "development_subjects": 2154,
+    "n": 951,
+    "mp": "0.10.18",
+    "cv2": "4.11.0"
+  },
+  "original": {
+    "targets": 735,
+    "correct": 576,
+    "wrong": 8,
+    "unrecognized": 151,
+    "distractors": 216,
+    "false_responses": 1,
+    "median_inference_ms": 300.5,
+    "classes": {
+      "palm": {
+        "rows": 130,
+        "missed_hand": 9,
+        "abstained": 13,
+        "predictions": {
+          "palm": 108
+        }
+      },
+      "fist": {
+        "rows": 66,
+        "missed_hand": 5,
+        "abstained": 15,
+        "predictions": {
+          "fist": 46
+        }
+      },
+      "thumb": {
+        "rows": 83,
+        "missed_hand": 6,
+        "abstained": 16,
+        "predictions": {
+          "thumb": 61
+        }
+      },
+      "one": {
+        "rows": 62,
+        "missed_hand": 5,
+        "abstained": 7,
+        "predictions": {
+          "one": 50
+        }
+      },
+      "two": {
+        "rows": 168,
+        "missed_hand": 13,
+        "abstained": 22,
+        "predictions": {
+          "two": 130,
+          "one": 1,
+          "three": 2
+        }
+      },
+      "three": {
+        "rows": 151,
+        "missed_hand": 9,
+        "abstained": 23,
+        "predictions": {
+          "three": 114,
+          "two": 4,
+          "palm": 1
+        }
+      },
+      "ok": {
+        "rows": 75,
+        "missed_hand": 3,
+        "abstained": 5,
+        "predictions": {
+          "ok": 67
+        }
+      },
+      "other": {
+        "rows": 216,
+        "missed_hand": 18,
+        "abstained": 197,
+        "predictions": {
+          "fist": 1
+        }
+      }
+    }
+  },
+  "annotated_crop": {
+    "targets": 735,
+    "correct": 659,
+    "wrong": 7,
+    "unrecognized": 69,
+    "distractors": 216,
+    "false_responses": 2,
+    "median_inference_ms": 303.0,
+    "classes": {
+      "palm": {
+        "rows": 130,
+        "missed_hand": 5,
+        "abstained": 0,
+        "predictions": {
+          "palm": 125
+        }
+      },
+      "fist": {
+        "rows": 66,
+        "missed_hand": 9,
+        "abstained": 2,
+        "predictions": {
+          "fist": 55
+        }
+      },
+      "thumb": {
+        "rows": 83,
+        "missed_hand": 3,
+        "abstained": 2,
+        "predictions": {
+          "thumb": 78
+        }
+      },
+      "one": {
+        "rows": 62,
+        "missed_hand": 1,
+        "abstained": 7,
+        "predictions": {
+          "one": 54
+        }
+      },
+      "two": {
+        "rows": 168,
+        "missed_hand": 9,
+        "abstained": 13,
+        "predictions": {
+          "two": 145,
+          "one": 1
+        }
+      },
+      "three": {
+        "rows": 151,
+        "missed_hand": 0,
+        "abstained": 12,
+        "predictions": {
+          "three": 133,
+          "two": 5,
+          "palm": 1
+        }
+      },
+      "ok": {
+        "rows": 75,
+        "missed_hand": 0,
+        "abstained": 6,
+        "predictions": {
+          "ok": 69
+        }
+      },
+      "other": {
+        "rows": 216,
+        "missed_hand": 12,
+        "abstained": 202,
+        "predictions": {
+          "three": 1,
+          "two": 1
+        }
+      }
+    }
+  }
+}
