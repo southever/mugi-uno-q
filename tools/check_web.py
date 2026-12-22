@@ -107,9 +107,13 @@ def check():
         page.wait_for_selector('#sound[aria-pressed="true"]')
         click("#sound")
         page.wait_for_selector('#sound[aria-pressed="false"]')
+        # Install the clock before the page starts to keep performance.now monotonic.
+        page.close()
+        page = browser.new_page(viewport={"width": 1120, "height": 740})
+        page.set_default_timeout(4400)
+        page.on("pageerror", lambda e: errors.append(e.stack or str(e)))
         page.clock.install()
-        # A reload ensures the program, animation loop and timers share the virtual clock.
-        page.reload()
+        page.goto(PAGE.as_uri())
         page.wait_for_selector("body[data-pose=idle]")
         page.keyboard.press("5")
         click('[data-time="60"]')

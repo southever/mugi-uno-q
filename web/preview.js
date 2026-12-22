@@ -73,7 +73,7 @@ export class Preview {
       if(p.duration>=60){p.minutes+=Math.floor(p.duration/60);p.sessions++;p.bond+=3}
       this.move('party',t)
     }
-    p.age=t-this.start
+    p.age=Math.max(0,t-this.start)
     p.focus=Math.ceil(Math.max(0,this.end-t))
     p.pose=p.game?'stars':p.focus?'focus':t<this.until?p.action:p.age>=45?'sleep':'idle'
     const result=p.pose==='party'&&p.source==='stars'&&p.age>=1.82
