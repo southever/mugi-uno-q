@@ -5,5 +5,8 @@
 *.gif binary
 *.mp4 binary
 *.woff2 binary
+*.npz binary
+# The board keys its offline environment on the exact bytes of this lockfile.
+pet/assets/runtime.lock.json -text
 *.bin binary
 *.zip binary
