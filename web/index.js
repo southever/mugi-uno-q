@@ -165,7 +165,7 @@ function refresh(s){
     label('caught',String(game.score))
     label('seconds',timeText(game.left))
     $('seconds').dataset.short=game.left<=5?'yes':'no'
-    label('best',String(pet.best))
+    label('best',String(pet.best||0))
     show('playTip',game.score===0)
     label('playTip',s.vision.state==='live'?'移动手掌碰星星，或直接点它':'点星星，看 30 秒能摘几颗')
   }
@@ -235,7 +235,8 @@ function cameraInfo(s){
   let detail=''
   if(valid&&v.state==='live'){
     detail=(s.pet.hand?(names[s.pet.candidate]||'看见手掌'):s.pet.face?'看见正脸':'等待手势')+(v.fps?'  ·  '+v.fps.toFixed(1)+' 帧/秒':'')
-    if(showing)detail+=s.pet.hand?'，保持一秒再放下。':'，靠近一点，让整只手放进框里。'
+    if(s.pet.card)detail='口袋卡 · '+s.pet.card
+    else if(showing)detail+=s.pet.hand?'，保持一秒再放下。':'，靠近一点，让整只手放进框里。'
   }
   label('liveInfo',detail)
 }
@@ -280,7 +281,7 @@ function drawDialog(s) {
         const row=document.createElement('div')
         const a=document.createElement('span'),b=document.createElement('span')
         a.textContent=actions[entry.motion]
-        b.textContent=({demo:'预览',timer:'计时结束',touch:'手动',hand:names[entry.gesture],stars:'摘星结束'})[entry.origin]
+        b.textContent=({demo:'预览',timer:'计时结束',touch:'手动',hand:names[entry.gesture],stars:'摘星结束',card:'口袋卡'})[entry.origin]
         row.append(a,b);log.append(row)
       }
     }

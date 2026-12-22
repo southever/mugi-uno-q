@@ -191,7 +191,11 @@ class Camera:
                 self.times.clear()
             if self.dark:
                 await asyncio.sleep(0.45)
-            elif self.pet.pose(now) in ("sleep", "focus") and not result.get("hand"):
+            elif (
+                self.pet.pose(now) in ("sleep", "focus")
+                and not result.get("hand")
+                and "card" not in result
+            ):
                 await asyncio.sleep(0.47)
 
     def status(self, now):

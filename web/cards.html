@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麦芽口袋卡</title>
+<style>
+@font-face{font-family:Mugi;src:url(data:font/woff2;base64,{{FONT}}) format("woff2")}
+:root{color:#472f37;font:20px/1.25 Mugi,"Microsoft YaHei",sans-serif;--ink:#472f37}
+*{box-sizing:border-box}
+body{margin:0;background:#fff6dd}
+h1,h2,p{margin:0;font-weight:normal}
+header,main,footer{width:min(680px,94%);margin:auto}
+header{text-align:center;padding:clamp(14px,3.5vh,32px) 0 12px}
+h1,h2{display:flex;align-items:center;justify-content:center;gap:.5em}
+h1{font-size:clamp(24px,5vmin,34px);-webkit-text-stroke:.5px}
+p{font:15px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;color:#735144}
+header p{margin-top:9px}
+svg{display:block}
+.symbol{width:1.28em;height:1.28em;flex-shrink:0}
+article{background:#fff;width:min(89vw,57vh,580px);width:min(89vw,57svh,580px);
+  margin:0 auto 15px;border:4px solid var(--ink);border-radius:19px;overflow:hidden;
+  box-shadow:0 5px 0 #c88754,0 8px 0 var(--ink)}
+h2{height:clamp(44px,8vh,70px);font-size:clamp(21px,4.25vmin,31px);background:var(--tone);
+  border-bottom:3px solid var(--ink);box-shadow:inset 0 4px #fff8;letter-spacing:.04em}
+article:not(.on){display:none}
+.marker{width:90%;margin:auto;shape-rendering:crispEdges}
+nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,5vw,30px);padding:8px 0 15px}
+button{font:inherit;color:inherit;background:#ffce68;padding:8px 18px 10px;border:3px solid var(--ink);
+  border-radius:11px;box-shadow:0 3px var(--ink),inset 0 3px #fff2bf;cursor:pointer}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #1d8278;outline-offset:3px}
+footer{text-align:center;padding:0 7px 14px}
+.paper{display:none}
+@media(max-height:660px){
+  h1{font-size:21px}h2{font-size:19px;height:38px}
+  header{padding:9px 0}header p{margin-top:3px}
+  p{font-size:13px}
+  nav{padding:6px 0 10px}button{padding:4px 14px 6px}
+}
+@page{size:A4;margin:0}
+@media print{
+  :root{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body{background:white;width:210mm;height:296mm;overflow:hidden}
+  nav,.screen{display:none}
+  .paper{display:block}
+  header,main,footer{width:188mm}
+  header{display:flex;align-items:center;justify-content:space-between;height:24mm;padding:2mm 0 0}
+  h1{font-size:18pt;letter-spacing:.06em}
+  header p{max-width:120mm;font-size:9.5pt;margin:0;text-align:left}
+  main{display:grid;grid-template-columns:repeat(2,92mm);grid-template-rows:repeat(3,83mm);gap:3mm 4mm}
+  main article,main article:not(.on){display:block;width:92mm;height:83mm;
+    border:.55mm solid var(--ink);border-radius:3.2mm;box-shadow:none;margin:0;break-inside:avoid}
+  h2{font-size:15pt;height:14mm;border-bottom:.45mm solid var(--ink)}
+  .marker{height:67mm;width:67mm}
+  footer{padding:3mm 0 0}
+  footer p{font-size:9.5pt}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>{{SPROUT}}麦芽口袋卡</h1>
+ <p class="screen">把方块朝向相机，停一秒再拿开。</p>
+ <p class="paper">沿外框剪开，保留黑白方块周围的白边。打开外接相机，每次拿一张卡朝向镜头，停一秒再拿开。</p>
+</header>
+<main>{{CARDS}}</main>
+<nav aria-label="选卡">
+ <button id="prev">上一张</button><span id="num" aria-live="polite">1 / 6</span><button id="next">下一张</button>
+</nav>
+<footer>
+ <p class="screen" id="use">摸摸麦芽的头。</p>
+ <p class="paper">摘星时移动手掌，接住点阵上的星星。提前结束卡可取消本局游戏或本次专注，取消后不计入纪录。</p>
+</footer>
+<script>
+const cards=[...document.querySelectorAll('article')]
+const notes=['摸摸麦芽的头。','看麦芽追着毛线球跑。','放下卡片，再移动手掌接住星星。','先试一小段，等麦芽放烟花。','安心做自己的事，麦芽会记着时间。','取消本局摘星或本次专注，不计入纪录。']
+let i=0
+function select(step){
+  cards[i].className=''
+  i=(i+step+cards.length)%cards.length
+  cards[i].className='on'
+  document.getElementById('num').textContent=(i+1)+' / '+cards.length
+  document.getElementById('use').textContent=notes[i]
+}
+document.getElementById('prev').onclick=()=>select(-1)
+document.getElementById('next').onclick=()=>select(1)
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')select(-1)
+  if(e.key==='ArrowRight')select(1)
+})
+</script>
+</body></html>

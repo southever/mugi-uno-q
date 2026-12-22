@@ -60,11 +60,12 @@
 </main>
 <dialog id="panel" aria-labelledby="panelTitle">
   <section>
-    <div class="dialogHead"><h2 id="panelTitle"></h2><button id="close" aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <div class="dialogHead"><h2 id="panelTitle"></h2><button id="close" data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
     <div id="guide" hidden>
       <p id="guideHint">选一个动作试试。手掌朝向镜头，停一秒再放下。</p>
       <div id="moves"></div>
       <p class="note">把拇指和食指交叉比心，或伸出拇指、食指和小指。做同一个动作前，先把手放下约一秒。</p>
+      <p class="note">也可以把一张麦芽口袋卡朝向镜头，停一秒再拿开。卡片在交付目录里，可以直接展示或打印。</p>
       <button class="lineButton" data-dialog="cameraPanel"><i data-lucide="camera"></i>检查相机画面<i data-lucide="chevron-right"></i></button>
     </div>
     <div id="timerPanel" hidden>

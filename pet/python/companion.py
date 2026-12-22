@@ -5,6 +5,7 @@ import math
 from collections import deque
 from pathlib import Path
 
+from cards import CARDS, CardGate
 from stars import Stars
 
 POSES = (
@@ -97,6 +98,8 @@ class Companion:
             vision=True, color=True, brightness=5, bond=0, sessions=0, minutes=0, best=0
         )
         self.game = None
+        self.cards = CardGate()
+        self.card = None
         self.last_score = 0
         self.store_error = False
         if self.store and self.store.exists():
@@ -140,7 +143,10 @@ class Companion:
     def enabled(self):
         return self.memory["vision"]
 
-    def forget_view(self):
+    def forget_view(self, keep_card=False):
+        if not keep_card:
+            self.cards = CardGate()
+            self.card = None
         if self.game:
             self.game.clear()
         self.gate = GestureGate()
@@ -158,7 +164,7 @@ class Companion:
         self.history.appendleft(
             {"motion": motion, "origin": origin, "gesture": key, "event": self.event}
         )
-        if origin in ("hand", "touch") and now - self.last_gain >= 8.0:
+        if origin in ("hand", "touch", "card") and now - self.last_gain >= 8.0:
             self.last_gain = now
             self.memory["bond"] += 1
             self.save()
@@ -170,7 +176,7 @@ class Companion:
         if action == "game":
             if self.focus_end:
                 raise ValueError("专注中，请先结束本次计时")
-            self.forget_view()
+            self.forget_view(keep_card=True)
             self.until = 0.0
             self.event += 1
             self.game = Stars(now, self.event)
@@ -221,6 +227,29 @@ class Companion:
         else:
             raise ValueError("未知动作")
 
+    def read_card(self, code, now, captured):
+        action = self.cards.update(code, captured)
+        self.card = None
+        if code is None:
+            return False
+        self.gate = GestureGate()
+        self.last_seen = self.last_hand = self.last_face = -100.0
+        self.faces = 0
+        self.candidate = self.quality = None
+        self.card = CARDS[code][1] if code in CARDS else "只展示一张卡"
+        if self.game:
+            self.game.clear()
+        if action == "back":
+            self.command("leave" if self.game else "cancel", None, now)
+        elif action and not self.game and not self.focus_end:
+            if action in ("minute", "study"):
+                self.command("focus", 60 if action == "minute" else 1500, now)
+            elif action == "game":
+                self.command("game", None, now)
+            else:
+                self.trigger(action, now, "card")
+        return True
+
     def observe(self, obs, now, captured=None):
         if not self.enabled:
             return
@@ -230,13 +259,14 @@ class Companion:
         if now - self.last_observation > MAX_AGE:
             self.forget_view()
         self.last_observation = now
+        stamp = now if captured is None else captured
+        if self.read_card(obs.get("card"), now, stamp):
+            return
         hand = bool(obs.get("hand"))
         if self.game:
             if hand:
                 self.last_hand = now
-            if self.game.observe(
-                obs.get("palm") if hand else None, now if captured is None else captured, now
-            ):
+            if self.game.observe(obs.get("palm") if hand else None, stamp, now):
                 self.event += 1
                 self.last_action = now
             return
@@ -320,6 +350,8 @@ class Companion:
         gx = round(self.gaze[0] * 5 - 2.5) if follow else 0
         gy = round(self.gaze[1] * 3 - 1.5) if follow else 0
         progress = int(100 * (1 - (self.focus_end - now) / self.focus_len)) if self.focus_end else 0
+        if pose == "party" and self.origin == "stars":
+            progress = 1 + min(self.last_score, 99)
         brightness = self.memory["brightness"]
         if pose in ("sleep", "privacy"):
             brightness = min(brightness, 3)
@@ -350,6 +382,7 @@ class Companion:
             hand=now - self.last_hand < 0.65,
             face=self.faces >= 2 and now - self.last_face < 1.7,
             candidate=self.candidate,
+            card=self.card if now - self.last_observation < 0.8 else None,
             score=self.quality,
             store_error=self.store_error,
             history=list(self.history),

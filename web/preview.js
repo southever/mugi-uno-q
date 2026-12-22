@@ -76,7 +76,9 @@ export class Preview {
     p.age=t-this.start
     p.focus=Math.ceil(Math.max(0,this.end-t))
     p.pose=p.game?'stars':p.focus?'focus':t<this.until?p.action:p.age>=45?'sleep':'idle'
-    const raw=p.game?starFrame(p.game.target,p.age):frames[order.indexOf(p.pose)][Math.floor(p.age/.13)%64]
+    const result=p.pose==='party'&&p.source==='stars'&&p.age>=1.82
+    const raw=result?frames[16][Math.min(99,p.last_score)]:
+      p.game?starFrame(p.game.target,p.age):frames[order.indexOf(p.pose)][Math.floor(p.age/.13)%64]
     const leds=p.color?[Number(raw[0]),Number(raw[1])]:[0,0]
     let pixels=raw.slice(2).replace(/\d/g,v=>Math.floor((v*p.brightness+5)/7))
     if(p.focus)pixels=pixels.slice(0,91)+Array.from({length:13},(_,i)=>i<13*(1-p.focus/p.duration)?p.brightness:1).join('')

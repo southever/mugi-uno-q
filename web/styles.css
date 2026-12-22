@@ -115,6 +115,7 @@ body[data-pose="stars"] #matrix{top:auto;bottom:5%;right:var(--inset)}
   #round .tile{padding-inline:.6em;font-size:clamp(15px,4.1vw,20px)}
 }
 #toast{position:absolute;top:16%;left:50%;transform:translateX(-50%);font:15px/1.5 "Microsoft YaHei UI",sans-serif;width:max-content;max-width:90%;border-radius:8px;padding:8px 16px;background:#402c35ed;color:white;text-align:center;pointer-events:none}
+#home:has(#toast:not([hidden])) #playTip{visibility:hidden}
 dialog{width:min(490px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 36px);background:#fff5d5;border:4px solid var(--ink);border-radius:17px;color:var(--ink);padding:0;box-shadow:0 5px #bd7542,0 9px var(--ink),0 22px 72px #1a172a55}
 dialog::backdrop{background:#162a3e65;backdrop-filter:blur(2px)}
 dialog[open]{animation:appear .15s ease-out}

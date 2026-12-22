@@ -1,7 +1,7 @@
 import {paint} from './pixels.js'
 
 // Small sprites shared by the action bar and on-stage props.
-const inks={k:'#472f37',o:'#e78237',y:'#ffc85b',p:'#ff8d88',r:'#e0545b',a:'#518792',
+export const inks={k:'#472f37',o:'#e78237',y:'#ffc85b',p:'#ff8d88',r:'#e0545b',a:'#518792',
   b:'#66c5bc',d:'#32606b',w:'#fffae6',f:'#ffecae',t:'#c99560',u:'#9b6550',g:'#81be60',s:'#bfe876'}
 export const icons={
   star:'.......kk......./......kyyk....../......kyyk....../.....kfwyyk...../.....kfyyyk...../.kkkkfwyyyykkkk./kffwfyyyyyyyyyyk/kfyyyyyyyyyyyook/.koyyyyyyyyyook./..koyyyyyyyook../...koyyyyyook.../...kyyyffyyyok.../..kyyfookfyyok../..kffokk.kfoook./..kook....kook../..kk........kk..',

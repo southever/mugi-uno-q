@@ -8,6 +8,7 @@ from pathlib import Path
 import cv2
 import mediapipe as mp
 import numpy as np
+from cards import CardReader
 from gestures import Classifier
 from light import balance
 from mediapipe.tasks.python import BaseOptions, vision
@@ -20,6 +21,7 @@ class Tracker:
     def __init__(self, model):
         cv2.setNumThreads(1)
         self.classifier = Classifier()
+        self.cards = CardReader()
         self.hand = vision.GestureRecognizer.create_from_options(
             vision.GestureRecognizerOptions(
                 base_options=BaseOptions(model_asset_path=str(model)),
@@ -60,6 +62,15 @@ class Tracker:
         img, gain = balance(img)
         if img is None:
             return {"dark": True, "hand": False, "face": False}
+        code = self.cards.read(img)
+        if code is not None:
+            return {
+                "card": code,
+                "hand": False,
+                "face": False,
+                "gain": gain,
+                "ms": round((time.monotonic() - start) * 1000, 1),
+            }
         rgb = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
         self.last_ms = max(self.last_ms + 1, int(start * 1000))
         result = self.hand.recognize_for_video(rgb, self.last_ms)

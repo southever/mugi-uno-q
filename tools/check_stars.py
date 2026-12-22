@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import os
+import subprocess
 import time
 from pathlib import Path
 
@@ -95,6 +97,15 @@ def check(api, photo):
         p, m = info["pet"], info["mcu"]
         assert p["pose"] == m["pose"] == "party" and p["last_score"] == 6 and p["best"] >= 6
         assert p["game"] is None and m["errors"] == before["mcu"]["errors"]
+        host = (
+            Path(__file__).resolve().parents[1]
+            / ".local"
+            / ("scenes.exe" if os.name == "nt" else "scenes")
+        )
+        raw = json.loads(subprocess.check_output([host]))[16][6]
+        pixels = "".join(str((int(k) * p["brightness"] + 5) // 7) for k in raw[2:])
+        time.sleep(2.15)
+        assert snapshot()["mcu"]["pixels"] == pixels
         report = dict(
             synthetic_positions=log,
             click_without_vision=True,
@@ -103,6 +114,7 @@ def check(api, photo):
             focus_excluded=True,
             elapsed=round(time.monotonic() - start, 2),
             result=p["last_score"],
+            score_pixels_match=True,
             pose=m["pose"],
             acks=m["acknowledgements"] - before["mcu"]["acknowledgements"],
             errors=0,
@@ -123,6 +135,8 @@ if __name__ == "__main__":
     ap.add_argument("--base", default="http://127.0.0.1:17646")
     args = ap.parse_args()
     with httpx.Client(base_url=args.base, timeout=5, trust_env=False) as api:
-        report = check(api, cv2.imread(str(args.photo)))
+        report = check(
+            api, cv2.imdecode(np.frombuffer(args.photo.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
+        )
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     print(report["result"], report["pose"], report["elapsed"], flush=True)

@@ -2,6 +2,8 @@
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
+#include <set>
+#include <string>
 
 int main(int argc, char **argv) {
   Mugi p;
@@ -61,5 +63,15 @@ int main(int argc, char **argv) {
   assert(p.pose==Mugi::LOVE && p.left==0 && p.right==0);
   p.tick(3900);
   assert(p.pose==Mugi::IDLE);
-  puts("17 poses x 7 intensities x 15 gazes x 411 ticks | 104 targets, packets, wrap, watchdog OK");
+  std::set<std::string> digits;
+  for(int i=0;i<100;i++){
+    Mugi m;
+    uint8_t sc[]={1,Mugi::PARTY,1,2,1,5,uint8_t(i+1),1};
+    assert(m.accept(sc,8,0));
+    m.tick(2100);
+    digits.emplace((char *)m.pixels,sizeof(m.pixels));
+    assert(m.left==Mugi::GOLD);
+  }
+  assert(digits.size()==100);
+  puts("17 poses x 7 intensities x 15 gazes x 411 ticks | 100 scores, 104 targets, packets, wrap, watchdog OK");
 }

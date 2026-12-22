@@ -50,6 +50,18 @@ struct Mugi {
     }
   }
 
+  void score(unsigned value) {
+    static const char *const digit[]={
+      "###/#.#/#.#/#.#/###",".#./##./.#./.#./###","###/..#/###/#../###",
+      "###/..#/.##/..#/###","#.#/#.#/###/..#/..#","###/#../###/..#/###",
+      "###/#../###/#.#/###","###/..#/.#./.#./.#.","###/#.#/###/#.#/###",
+      "###/#.#/###/..#/###"};
+    sparkle(value<10?3:2,3,1);
+    if (value>=10) stamp(5,1,digit[value/10]);
+    stamp(value<10?7:9,1,digit[value%10]);
+    left=GOLD;
+  }
+
   // Eight rows leave room for the ears, two large eyes and the W-shaped muzzle.
   enum Eyes { OPEN, HAPPY, CLOSED, WINK, STAR, SQUINT };
   void face(int x, int y, Eyes eyes, int dx=0, int dy=0, int glow=3) {
@@ -173,6 +185,10 @@ struct Mugi {
         for (int i=0;i<13;i++) dot(i,7,(i*100<progress*13)?7:1);
         break;
       case PARTY:
+        if (progress && t>=1820) {
+          score(progress-1);
+          break;
+        }
         for (int i=0;i<3;i++) {
           int k=(frame+i*4)%11, x=2+4*i, y=2+i%2;
           if (k<4) dot(x,7-k);

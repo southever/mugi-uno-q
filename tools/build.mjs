@@ -10,7 +10,7 @@ mkdirSync('.local',{recursive:true})
 const exe=resolve('.local/scenes'+(process.platform==='win32'?'.exe':''))
 execFileSync(process.env.CXX || 'g++',['-std=c++17','-O2','tools/scenes.cpp','-o',exe])
 const frames=JSON.parse(execFileSync(exe,[],{encoding:'utf8'}))
-if(frames.length!==16||frames[0][0].length!==106) throw Error('Invalid matrix samples')
+if(frames.length!==17||frames[0][0].length!==106||frames[16].length!==100) throw Error('Invalid matrix samples')
 const {outputFiles}=await build({
   entryPoints:['web/index.js'],bundle:true,write:false,format:'iife',
   minify:true,legalComments:'inline',target:'chrome110',charset:'utf8',
