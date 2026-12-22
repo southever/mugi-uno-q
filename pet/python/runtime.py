@@ -1,11 +1,12 @@
 """Offline ARMv8.0 Python used only by vision. Never replace the board Python."""
+
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tarfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -13,12 +14,25 @@ CACHE = ROOT / ".cache"
 
 
 def isolated_env():
-    env = {k: v for k, v in os.environ.items() if k not in (
-        "PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "PIP_CONSTRAINT", "UV_CONSTRAINT"
-    )}
-    env.update(HOME=str(CACHE), MPLBACKEND="Agg", PYTHONNOUSERSITE="1",
-               OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", UV_OFFLINE="1",
-               GLOG_minloglevel="2", TF_CPP_MIN_LOG_LEVEL="2")
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "PIP_CONSTRAINT", "UV_CONSTRAINT")
+    }
+    env.update(
+        HOME=str(CACHE),
+        MPLBACKEND="Agg",
+        PYTHONNOUSERSITE="1",
+        OPENBLAS_NUM_THREADS="1",
+        OMP_NUM_THREADS="1",
+        UV_OFFLINE="1",
+        GLOG_minloglevel="2",
+        TF_CPP_MIN_LOG_LEVEL="2",
+        PYTHONDONTWRITEBYTECODE="1",
+        OPENCV_IO_MAX_IMAGE_PIXELS="4194304",
+        OPENCV_IO_MAX_IMAGE_WIDTH="4096",
+        OPENCV_IO_MAX_IMAGE_HEIGHT="4096",
+    )
     return env
 
 
@@ -46,10 +60,34 @@ def prepare():
         archive.extractall(stage, filter="data")
     exe = stage / "python" / "bin" / "python3.12"
     paths = [str(ASSETS / i["file"]) for i in json.loads(lock) if i["file"].endswith(".whl")]
-    subprocess.run(["uv", "pip", "install", "--python", exe, "--quiet", "--offline",
-                    "--no-cache", "--no-deps", *paths], env=isolated_env(), check=True, timeout=180)
-    subprocess.run([exe, ROOT / "python" / "lite_model.py", ASSETS / "models/gesture_recognizer.task",
-                    stage / "hands.task"], env=isolated_env(), check=True, timeout=90)
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--python",
+            exe,
+            "--quiet",
+            "--offline",
+            "--no-cache",
+            "--no-deps",
+            *paths,
+        ],
+        env=isolated_env(),
+        check=True,
+        timeout=180,
+    )
+    subprocess.run(
+        [
+            exe,
+            ROOT / "python" / "lite_model.py",
+            ASSETS / "models/gesture_recognizer.task",
+            stage / "hands.task",
+        ],
+        env=isolated_env(),
+        check=True,
+        timeout=90,
+    )
     (stage / "ready").write_text(tag)
     if dest.exists():
         shutil.rmtree(dest)

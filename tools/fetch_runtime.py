@@ -1,11 +1,12 @@
 """Fetch the locked Arduino ARM64 payload once, before installing by USB."""
+
 import argparse
 import hashlib
 import json
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.request import urlopen
 
 ASSETS = Path(__file__).resolve().parents[1] / "pet" / "assets"
