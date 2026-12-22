@@ -45,15 +45,19 @@ class Session:
     def monitor(self):
         while not self.quit.is_set():
             try:
-                if not self.link.port:
-                    self.link.open()
                 with self.lock:
+                    if not self.link.port:
+                        self.link.open()
+                    if self.quit.is_set():
+                        self.link.close()
+                        return
                     self.publish(self.link.request("GET", "/state"))
                 self.quit.wait(0.13)
             except (BoardError, OSError, subprocess.SubprocessError, KeyError, ValueError) as exc:
-                self.relay.toggle(False)
-                self.snapshot = {"connected": False, "message": str(exc)[:120]}
-                self.link.close()
+                with self.lock:
+                    self.relay.toggle(False)
+                    self.snapshot = {"connected": False, "message": str(exc)[:120]}
+                    self.link.close()
                 self.quit.wait(1.6)
 
     def command(self, name, value):

@@ -9,6 +9,7 @@ from pathlib import Path
 import webview
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "desktop"))
+from board import SOCKET, adb  # noqa: E402
 from launch import Session, window  # noqa: E402
 
 
@@ -43,7 +44,7 @@ def test():
         try:
             until(lambda: js("document.body.dataset.online") == "yes", 16)
             p = session.snapshot["pet"]
-            assert not p["focus"] and not session.snapshot["vision"]["direct"]
+            assert not p["focus"] and not p["game"] and session.snapshot["vision"]["camera"] is None
             saved = p
             assert js("document.body.dataset.mode") == "native"
             assert js("document.getElementById('pixels').dataset.grid.length") == 104
@@ -105,8 +106,28 @@ def test():
                 )
             )
             status.append(["demo_cancelled", True])
-            # Exercise the live reconnect path without physically detaching USB.
-            session.link.close()
+            click('nav [data-act="game"]')
+            until(lambda: js("document.body.dataset.pose") == "stars")
+            click("#target")
+            until(lambda: session.snapshot["pet"]["game"]["score"] == 1)
+            until(lambda: js("document.getElementById('caught').textContent") == "1")
+            click('[data-act="leave"]')
+            until(lambda: not session.snapshot["pet"]["game"])
+            assert session.snapshot["pet"]["best"] == saved["best"]
+            status.append(["star_then_exit", True])
+            # Change just this client's forward to a nonexistent socket. The next
+            # HTTP request fails on the real USB transport and must clear the UI.
+            with session.lock:
+                serial = session.link.serial
+                prev_port = session.link.port
+                session.link.port = int(
+                    adb("-s", serial, "forward", "tcp:0", SOCKET + ".unused-test")
+                )
+                adb("-s", serial, "forward", "--remove", f"tcp:{prev_port}")
+            until(lambda: js("document.body.dataset.online") == "no", 10)
+            assert js("document.querySelector('#pixels').dataset.grid") == ""
+            assert js("document.querySelector('nav button').disabled")
+            status.append(["usb_error_cleared_display", True])
             until(lambda: session.snapshot.get("connected") and session.link.port)
             until(lambda: js("document.body.dataset.online") == "yes")
             assert session.relay.proc is None
@@ -118,6 +139,10 @@ def test():
             results.clear()
         finally:
             if saved:
+                if session.snapshot.get("pet", {}).get("game"):
+                    session.command("leave", None)
+                if session.snapshot.get("pet", {}).get("focus"):
+                    session.command("cancel", None)
                 for k in ("color", "brightness"):
                     try:
                         session.command(k, saved[k])

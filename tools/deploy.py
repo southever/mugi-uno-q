@@ -34,6 +34,7 @@ def manifest():
         "sketch/Mugi.h",
         "sketch/sketch.yaml",
         "assets/runtime.lock.json",
+        "assets/NOTICE.md",
         "python/gesture_weights.npz",
     ]
     items += [p.relative_to(SOURCE).as_posix() for p in sorted((SOURCE / "python").glob("*.py"))]

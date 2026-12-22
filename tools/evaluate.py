@@ -93,7 +93,7 @@ def run(archive, model, out):
             file=stream,
             flush=True,
         )
-        for crop in (0, 1):
+        for crop in (0, 1) if index.get("boxes", True) else (0,):
             begin = time.monotonic()
             for i, (label, rect) in enumerate(samples):
                 img = cv2.imdecode(np.frombuffer(z.read(f"{i}.jpg"), np.uint8), cv2.IMREAD_COLOR)
@@ -143,11 +143,12 @@ def run(archive, model, out):
 def summarize(out):
     meta, *lines = [json.loads(s) for s in out.read_text().splitlines()]
     report = {"meta": meta}
-    for crop, kind in enumerate(("original", "annotated_crop")):
+    views = ("original", "annotated_crop") if meta.get("boxes", True) else ("original",)
+    for crop, kind in enumerate(views):
         rows = [row for row in lines if row[0] == crop]
         assert len(rows) == meta["n"] == len({r[1] for r in rows})
         result = {}
-        for label in GROUPS:
+        for label in meta.get("groups", GROUPS):
             group = [r for r in rows if r[2] == label]
             result[label] = dict(
                 rows=len(group),

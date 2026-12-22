@@ -97,6 +97,7 @@ def check(api, photo):
         p, m = info["pet"], info["mcu"]
         assert p["pose"] == m["pose"] == "party" and p["last_score"] == 6 and p["best"] >= 6
         assert p["game"] is None and m["errors"] == before["mcu"]["errors"]
+        party_after = round(time.monotonic() - start, 2)
         host = (
             Path(__file__).resolve().parents[1]
             / ".local"
@@ -112,7 +113,8 @@ def check(api, photo):
             duplicate_ignored=True,
             invalid_rejected=True,
             focus_excluded=True,
-            elapsed=round(time.monotonic() - start, 2),
+            elapsed=party_after,
+            digits_after=round(time.monotonic() - start, 2),
             result=p["last_score"],
             score_pixels_match=True,
             pose=m["pose"],

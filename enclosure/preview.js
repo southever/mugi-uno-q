@@ -115,6 +115,16 @@ function setup(){
   const patch=part(scene,new T.PlaneGeometry(184,112),new T.MeshBasicMaterial({map:new T.CanvasTexture(buf),transparent:true,depthWrite:false}),0,.02,0,false)
   patch.rotation.x=-Math.PI/2
   let split=false,light=true,phase=0,last=-1,dirty=true,clock=0
+  const label={idle:'待机',wave:'张掌挥爪',curl:'握拳打盹',proud:'点赞眨眼',chase:'指尖追星',
+    hop:'比 V 跳跃',fish:'三指喂鱼',bubble:'OK 泡泡',love:'单手比心'}
+  const playlist=Object.keys(label)
+  let position=0,started=0
+  for(const name of playlist)$('sample').add(new Option(label[name],name))
+  $('sample').onchange=()=>{
+    position=Math.max(0,playlist.indexOf($('sample').value))
+    started=clock;last=-1;dirty=true
+    light=true;change('light',true)
+  }
   function frame(t){
     const dt=Math.min(.06,(t-clock)/1000)
     clock=t
@@ -129,10 +139,20 @@ function setup(){
     screws.position.z=phase*31
     nuts.position.z=-phase*81
     controls.target.y=64+phase*13
-    const tick=Math.floor(t/130)
+    if(!started)started=t
+    let name=playlist[position],frames=data.samples[name]
+    if(t-started>frames.at(-1)[0]+145){
+      if($('sample').value==='auto')position=(position+1)%playlist.length
+      name=playlist[position];frames=data.samples[name]
+      started=t;last=-1
+    }
+    const tick=frames.findLastIndex(([ms])=>ms<=t-started)
     if(last!==tick||dirty){
       last=tick
-      const seq=data.samples[Math.floor(tick/20)%data.samples.length][tick%20]
+      $('played').textContent=light?'UNO Q 实机点阵回放 · '+label[name]:'UNO Q · 点阵关闭'
+      const seq=frames[tick][2]
+      document.body.dataset.frame=String(frames[tick][1])
+      document.body.dataset.pose=name
       indicators.forEach((led,i)=>led.material.color.set(light?
         ['#455666','#ff4745','#64ff83','#ffbe4a','#369eff','#ff5ea1','#60ffd4'][Number(seq[i])]:'#bcc2cb'))
       for(let i=0;i<104;i++)lamps[i].material.color.set(light?
@@ -157,7 +177,7 @@ function setup(){
   $('split').onclick=()=>{
     split=!split;change('split',split)
     look(...(split?[330,220,300,.75]:home.toArray()))
-    $('hint').textContent=split?'从前往后依次装入螺钉、面板、主板、垫片与螺母。':'拖动旋转，滚轮缩放。主板器件简化显示，灯光为模拟效果。'
+    $('hint').textContent=split?'从前往后依次装入螺钉、面板、主板、垫片与螺母。':'拖动旋转，滚轮缩放。主板器件和发光颜色为示意。'
     resize()
   }
   $('front').onclick=()=>look(0,64+Math.tan(data.tilt*Math.PI/180)*440,440,split?.8:1)

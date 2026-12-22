@@ -16,13 +16,16 @@
   div.control{pointer-events:auto;display:flex;align-items:center;gap:6px;background:#fffaf0de;border:1px solid #b39d7a70;border-radius:13px;padding:4px}
   button{border:0;background:none;font:inherit;font-size:15px;color:#4e4039;padding:7px 16px;border-radius:9px;cursor:pointer;white-space:nowrap}
   button:hover{background:#f0dfc3}
+  select{color:#26665f;border:0;background:#e0ecdc;border-radius:8px;padding:8px;font:inherit;font-size:14px;cursor:pointer}
   button[aria-pressed=true]{color:#fffdf2;background:#26665f}
   #oops{position:fixed;inset:24% 15%;text-align:center;background:white;padding:24px;border-radius:20px}
   @media(max-width:745px){
     header,footer{flex-direction:column;align-items:center;gap:7px}
     header{top:2.5%;text-align:center}footer{bottom:2.5%}
+    select{font-size:13px;padding:5px 2px}
     p{font-size:12px;text-align:center}button{padding:5px 11px;font-size:14px}
   }
+  @media(max-width:410px){button{padding-inline:7px} div.control{gap:3px}}
   @media(max-height:510px){
     header{flex-direction:row;align-items:flex-start;top:2%}
     footer{flex-direction:row;bottom:2%}
@@ -32,9 +35,11 @@
 </style></head>
 <body>
 <canvas aria-label="可旋转的麦芽支架装配模型"></canvas>
-<header><div><h1>麦芽的桌面支架</h1><p>UNO Q · 面板与底座 · 装配预览</p></div>
-<div class="control"><button id="front">正面</button><button id="side">侧面</button><button id="back">背面</button><button id="home">复位</button></div></header>
-<footer><p id="hint">拖动旋转，滚轮缩放。主板器件简化显示，灯光为模拟效果。</p>
+<header><div><h1>麦芽的桌面支架</h1><p id="played">UNO Q · 实机点阵回放</p></div>
+<div class="control"><select id="sample" aria-label="点阵回放">
+<option value="auto">自动轮播</option>
+</select><button id="front">正面</button><button id="side">侧面</button><button id="back">背面</button><button id="home">复位</button></div></header>
+<footer><p id="hint">拖动旋转，滚轮缩放。主板器件和发光颜色为示意。</p>
 <div class="control"><button id="skin" aria-pressed="true">面贴</button><button id="light" aria-pressed="true">点亮</button><button id="split" aria-pressed="false">分解</button></div></footer>
 <div id="oops" hidden>当前浏览器没有可用的 WebGL 2。可以打开同目录下的装配图，或用三维软件查看 Mugi.step。</div>
 <script>{{SCRIPT}}</script>

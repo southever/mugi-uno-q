@@ -15,8 +15,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import polars as pl
-
 REV = "40b00da827c57b98efb5bc73f5abf49307c713d4"
 URL = f"https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p/resolve/{REV}/hagrid-sample-30k-384p.zip"
 SIZE = 1009688861
@@ -49,6 +47,8 @@ def fetch(start, stop):
 
 
 def sample(root, first=540, others=220):
+    import polars as pl
+
     root.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=root) as temp:
         subset = Path(temp) / "ranges.zip"
