@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "source": "/datasets/CNGR/CN_Gesture_Recognition",
+    "revision": "f4d9164b6e42175f921579dc11f8654b4f4c7ccc",
+    "groups": [
+      "heart",
+      "other"
+    ],
+    "positive": "heart_fingers",
+    "comparison": "horns_sign",
+    "prior_to_deduplication": 139,
+    "distinct_files": 137,
+    "boxes": false,
+    "n": 137,
+    "mp": "0.10.18",
+    "cv2": "4.11.0"
+  },
+  "original": {
+    "targets": 69,
+    "correct": 35,
+    "wrong": 1,
+    "unrecognized": 33,
+    "distractors": 68,
+    "false_responses": 22,
+    "median_inference_ms": 301.4,
+    "classes": {
+      "heart": {
+        "rows": 69,
+        "missed_hand": 12,
+        "abstained": 21,
+        "predictions": {
+          "heart": 35,
+          "two": 1
+        }
+      },
+      "other": {
+        "rows": 68,
+        "missed_hand": 4,
+        "abstained": 42,
+        "predictions": {
+          "heart": 21,
+          "three": 1
+        }
+      }
+    }
+  }
+}

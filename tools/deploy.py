@@ -242,6 +242,8 @@ stage.rmdir()
 
 
 if __name__ == "__main__":
+    # App Lab prints Unicode check marks even when a Windows pipe uses GBK.
+    sys.stdout.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument(

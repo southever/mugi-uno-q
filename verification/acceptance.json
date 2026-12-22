@@ -1,0 +1,664 @@
+{
+  "timing": {
+    "LL": {
+      "hand": 97.1,
+      "empty": 178.1,
+      "nh": 65,
+      "ne": 13,
+      "warm": 103.0
+    },
+    "LF": {
+      "hand": 165.5,
+      "empty": 176.7,
+      "nh": 65,
+      "ne": 13,
+      "warm": 167.7
+    },
+    "FF": {
+      "hand": 164.35000000000002,
+      "empty": 288.35,
+      "nh": 52,
+      "ne": 26,
+      "warm": 166.9
+    },
+    "FL": {
+      "hand": 97.4,
+      "empty": 211.4,
+      "nh": 65,
+      "ne": 13,
+      "warm": 98.3
+    }
+  },
+  "cards": {
+    "projected_cases": 96,
+    "cases": [
+      {
+        "code": -1,
+        "kind": "pair",
+        "pose": null,
+        "focus": 0,
+        "latency": null,
+        "events": 0
+      },
+      {
+        "code": 7,
+        "kind": "paper",
+        "pose": "pet",
+        "focus": 0,
+        "latency": 0.642,
+        "events": 1
+      },
+      {
+        "code": 14,
+        "kind": "paper",
+        "pose": "yarn",
+        "focus": 0,
+        "latency": 0.639,
+        "events": 1
+      },
+      {
+        "code": 21,
+        "kind": "paper",
+        "pose": "stars",
+        "focus": 0,
+        "latency": 0.651,
+        "events": 1
+      },
+      {
+        "code": 42,
+        "kind": "paper",
+        "pose": "idle",
+        "focus": 0,
+        "latency": 0.642,
+        "events": 1
+      },
+      {
+        "code": 28,
+        "kind": "paper",
+        "pose": "focus",
+        "focus": 60,
+        "latency": 0.641,
+        "events": 1
+      },
+      {
+        "code": 42,
+        "kind": "paper",
+        "pose": "idle",
+        "focus": 0,
+        "latency": 0.641,
+        "events": 1
+      },
+      {
+        "code": 35,
+        "kind": "paper",
+        "pose": "focus",
+        "focus": 1500,
+        "latency": 0.647,
+        "events": 1
+      },
+      {
+        "code": 42,
+        "kind": "paper",
+        "pose": "idle",
+        "focus": 0,
+        "latency": 0.648,
+        "events": 1
+      },
+      {
+        "code": 7,
+        "kind": "phone",
+        "pose": "pet",
+        "focus": 0,
+        "latency": 0.646,
+        "events": 1
+      },
+      {
+        "code": 14,
+        "kind": "phone",
+        "pose": "yarn",
+        "focus": 0,
+        "latency": 0.649,
+        "events": 1
+      },
+      {
+        "code": 21,
+        "kind": "phone",
+        "pose": "stars",
+        "focus": 0,
+        "latency": 0.651,
+        "events": 1
+      },
+      {
+        "code": 42,
+        "kind": "phone",
+        "pose": "idle",
+        "focus": 0,
+        "latency": 0.646,
+        "events": 1
+      },
+      {
+        "code": 28,
+        "kind": "phone",
+        "pose": "focus",
+        "focus": 60,
+        "latency": 0.643,
+        "events": 1
+      },
+      {
+        "code": 42,
+        "kind": "phone",
+        "pose": "idle",
+        "focus": 0,
+        "latency": 0.647,
+        "events": 1
+      },
+      {
+        "code": 35,
+        "kind": "phone",
+        "pose": "focus",
+        "focus": 1500,
+        "latency": 0.651,
+        "events": 1
+      },
+      {
+        "code": 42,
+        "kind": "phone",
+        "pose": "idle",
+        "focus": 0,
+        "latency": 0.648,
+        "events": 1
+      }
+    ],
+    "acks": 214,
+    "errors": 0
+  },
+  "stars": {
+    "synthetic_positions": [
+      {
+        "target": [
+          6,
+          1
+        ],
+        "cursor": [
+          5.98,
+          0.96
+        ],
+        "score": 1,
+        "elapsed": 0.644
+      },
+      {
+        "target": [
+          9,
+          6
+        ],
+        "cursor": [
+          9.0,
+          5.95
+        ],
+        "score": 2,
+        "elapsed": 0.858
+      },
+      {
+        "target": [
+          2,
+          3
+        ],
+        "cursor": [
+          1.99,
+          2.96
+        ],
+        "score": 3,
+        "elapsed": 0.855
+      },
+      {
+        "target": [
+          7,
+          3
+        ],
+        "cursor": [
+          6.99,
+          2.98
+        ],
+        "score": 4,
+        "elapsed": 1.072
+      },
+      {
+        "target": [
+          2,
+          5
+        ],
+        "cursor": [
+          1.99,
+          4.95
+        ],
+        "score": 5,
+        "elapsed": 0.86
+      }
+    ],
+    "click_without_vision": true,
+    "duplicate_ignored": true,
+    "invalid_rejected": true,
+    "focus_excluded": true,
+    "elapsed": 30.21,
+    "digits_after": 32.39,
+    "result": 6,
+    "score_pixels_match": true,
+    "pose": "party",
+    "acks": 220,
+    "errors": 0
+  },
+  "native": {
+    "actions": [
+      [
+        "pet",
+        84,
+        "pet"
+      ],
+      [
+        "fish",
+        84,
+        "fish"
+      ],
+      [
+        "yarn",
+        84,
+        "yarn"
+      ],
+      [
+        "wave",
+        84,
+        "wave"
+      ],
+      [
+        "curl",
+        84,
+        "curl"
+      ],
+      [
+        "proud",
+        84,
+        "proud"
+      ],
+      [
+        "chase",
+        84,
+        "chase"
+      ],
+      [
+        "hop",
+        84,
+        "hop"
+      ],
+      [
+        "bubble",
+        85,
+        "bubble"
+      ],
+      [
+        "love",
+        84,
+        "love"
+      ]
+    ],
+    "checks": [
+      [
+        "compact",
+        434,
+        396,
+        true
+      ],
+      [
+        "normal",
+        1120,
+        740,
+        false
+      ],
+      [
+        "demo_cancelled",
+        true
+      ],
+      [
+        "star_then_exit",
+        true
+      ],
+      [
+        "usb_error_cleared_display",
+        true
+      ],
+      [
+        "reconnected",
+        true
+      ]
+    ]
+  },
+  "web": {
+    "viewports": [
+      [
+        1120,
+        740
+      ],
+      [
+        435,
+        365
+      ],
+      [
+        405,
+        329
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        1366,
+        768
+      ],
+      [
+        650,
+        540
+      ],
+      [
+        600,
+        827
+      ]
+    ],
+    "motions": 8,
+    "timer": true,
+    "stars": true,
+    "offline_isolation": true,
+    "simulated_disconnect": true,
+    "browser_errors": []
+  },
+  "camera": {
+    "preview_size": [
+      640,
+      360
+    ],
+    "guide": true,
+    "live": {
+      "camera": "usb",
+      "state": "live",
+      "gain": 3.6,
+      "fps": 3.7,
+      "ms": 241.2,
+      "delay": 411.0
+    },
+    "frames_before_off": 23,
+    "off": {
+      "preview_empty": true,
+      "process_released": true,
+      "capture_stopped": true,
+      "engine_stopped": true,
+      "privacy_pose": true
+    },
+    "frames_after_on": 24,
+    "errors": 0,
+    "passed": true,
+    "closed": true
+  },
+  "stand": {
+    "views": [
+      "front",
+      "side",
+      "back",
+      "home",
+      "split",
+      "skin",
+      "light",
+      "home"
+    ],
+    "clips": 9,
+    "fallback": true,
+    "errors": []
+  },
+  "focus": {
+    "columns": [
+      "seconds_since_first_poll",
+      "remaining",
+      "pose",
+      "mcu_pose",
+      "online",
+      "errors",
+      "sessions",
+      "minutes"
+    ],
+    "samples": [
+      [
+        0.0,
+        50,
+        "focus",
+        "focus",
+        true,
+        0,
+        0,
+        0
+      ],
+      [
+        9.6,
+        40,
+        "focus",
+        "focus",
+        true,
+        0,
+        0,
+        0
+      ],
+      [
+        19.4,
+        30,
+        "focus",
+        "focus",
+        true,
+        0,
+        0,
+        0
+      ],
+      [
+        29.3,
+        20,
+        "focus",
+        "focus",
+        true,
+        0,
+        0,
+        0
+      ],
+      [
+        39.5,
+        10,
+        "focus",
+        "focus",
+        true,
+        0,
+        0,
+        0
+      ],
+      [
+        49.4,
+        0,
+        "party",
+        "party",
+        true,
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  "soak": {
+    "elapsed": 619.89,
+    "ack": 4417,
+    "errors": 0,
+    "inputs": 3081,
+    "processed": 2796,
+    "period": 0.2,
+    "dim": false,
+    "passed": true,
+    "hold_s": 12.0,
+    "correct_once": 40,
+    "sleep": true,
+    "face_wake": true,
+    "median_ack_s": 1.026,
+    "max_ack_s": 1.252,
+    "events_by_gesture": {
+      "fist": [
+        1.025,
+        1.022,
+        1.025,
+        1.075,
+        0.858
+      ],
+      "heart": [
+        1.025,
+        1.031,
+        1.025,
+        1.226,
+        1.027
+      ],
+      "ok": [
+        1.027,
+        0.826,
+        1.025,
+        1.033,
+        1.023
+      ],
+      "one": [
+        1.032,
+        1.025,
+        1.024,
+        1.231,
+        1.245
+      ],
+      "palm": [
+        1.03,
+        1.029,
+        1.024,
+        1.023,
+        1.027
+      ],
+      "three": [
+        1.026,
+        0.891,
+        1.022,
+        1.028,
+        1.047
+      ],
+      "thumb": [
+        1.032,
+        1.028,
+        1.026,
+        1.026,
+        1.252
+      ],
+      "two": [
+        1.224,
+        1.023,
+        1.022,
+        1.025,
+        1.143
+      ]
+    }
+  },
+  "dim": {
+    "elapsed": 249.91,
+    "ack": 1779,
+    "errors": 0,
+    "inputs": 1245,
+    "processed": 1082,
+    "period": 0.2,
+    "dim": true,
+    "passed": true,
+    "hold_s": 10.0,
+    "correct_once": 16,
+    "sleep": true,
+    "face_wake": true,
+    "median_ack_s": 1.134,
+    "max_ack_s": 1.242,
+    "events_by_gesture": {
+      "fist": [
+        1.02,
+        1.029
+      ],
+      "heart": [
+        0.823,
+        1.242
+      ],
+      "ok": [
+        1.222,
+        1.226
+      ],
+      "one": [
+        1.022,
+        1.025
+      ],
+      "palm": [
+        1.023,
+        1.025
+      ],
+      "three": [
+        1.221,
+        1.224
+      ],
+      "thumb": [
+        1.221,
+        1.224
+      ],
+      "two": [
+        1.224,
+        1.047
+      ]
+    }
+  },
+  "cad": {
+    "board_solids": 128,
+    "open_leds": 104,
+    "min_edge_mm": 4.55,
+    "board_collisions": [],
+    "base_overlap_mm3": 0.0,
+    "volume_centres_mm": [
+      [
+        -0.17,
+        -0.66,
+        65.68
+      ],
+      [
+        0.0,
+        -0.86,
+        5.48
+      ],
+      [
+        -10.86,
+        15.1,
+        73.04
+      ]
+    ],
+    "note": "CAD only. No print, assembly, cable load, thermal or optical tests.",
+    "face": {
+      "mm": [
+        116.0,
+        125.5,
+        15.2
+      ],
+      "triangles": 5212,
+      "closed": true,
+      "volume_cm3": 32.97
+    },
+    "base": {
+      "mm": [
+        110.0,
+        68.0,
+        11.0
+      ],
+      "triangles": 8712,
+      "closed": true,
+      "volume_cm3": 73.99
+    }
+  },
+  "weights_sha256": "582d0be9298e0c172ce2eb216326e1bf78746d17617c5700dfe4a5a3b2fcff8f",
+  "app_assets": 23,
+  "app_files": 42,
+  "board_default": "user:mugi",
+  "whole_board_restart": "unverified",
+  "camera_direct_hub": "unverified",
+  "physical_print": "unverified"
+}
