@@ -9,6 +9,7 @@ import cv2
 import mediapipe as mp
 import numpy as np
 from gestures import Classifier
+from light import balance
 from mediapipe.tasks.python import BaseOptions, vision
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,13 +57,13 @@ class Tracker:
                 interpolation=cv2.INTER_AREA,
             )
             h, w = img.shape[:2]
-        small = cv2.resize(img, (24, 18), interpolation=cv2.INTER_AREA)
-        if small.mean() < 9 and small.std() < 6:
+        img, gain = balance(img)
+        if img is None:
             return {"dark": True, "hand": False, "face": False}
         rgb = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
         self.last_ms = max(self.last_ms + 1, int(start * 1000))
         result = self.hand.recognize_for_video(rgb, self.last_ms)
-        observation = {"hand": bool(result.hand_landmarks)}
+        observation = {"hand": bool(result.hand_landmarks), "gain": gain}
         if result.hand_landmarks:
             pts = [[p.x, p.y, p.z] for p in result.hand_landmarks[0]]
             raw = result.gestures[0][0]

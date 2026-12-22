@@ -44,6 +44,7 @@ class Camera:
         self.last_in = self.last_out = -100.0
         self.engine = "off"
         self.camera_fault = self.dark = False
+        self.gain = 1.0
 
     async def start(self):
         if self.pet.enabled and not self.jobs:
@@ -65,6 +66,7 @@ class Camera:
         self.available.clear()
         self.last_in = self.last_out = -100.0
         self.dark = False
+        self.gain = 1.0
         self.times.clear()
         self.pet.forget_view()
 
@@ -179,6 +181,7 @@ class Camera:
             self.last_out = now
             self.delay = round((now - captured) * 1000, 1)
             self.dark = bool(result.get("dark"))
+            self.gain = result.get("gain", 1.0)
             self.engine = "error" if result.get("error") else "ready"
             self.pet.observe(result, now)
             if result.get("ms") is not None:
@@ -216,6 +219,7 @@ class Camera:
             direct=self.direct is not None,
             engine=self.engine,
             fps=fps,
+            gain=self.gain if state == "live" else 1.0,
             received=self.received,
             processed=self.processed,
             dropped=self.dropped,

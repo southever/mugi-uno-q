@@ -34,8 +34,11 @@ def stream(path):
         if not cap.isOpened():
             raise RuntimeError("UVC open failed")
         cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+        # The FF-Camera's 30 fps MJPEG mode blacks out under weak light.
+        cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"YUYV"))
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+        cap.set(cv2.CAP_PROP_FPS, 10)
         next_frame = 0.0
         while cap.grab():
             now = time.monotonic()
@@ -45,6 +48,11 @@ def stream(path):
             good, img = cap.retrieve()
             if not good:
                 break
+            height, width = img.shape[:2]
+            if width > 640:
+                img = cv2.resize(
+                    img, (640, round(640 * height / width)), interpolation=cv2.INTER_AREA
+                )
             good, jpeg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 84])
             if good:
                 sys.stdout.buffer.write(jpeg.nbytes.to_bytes(4, "big"))

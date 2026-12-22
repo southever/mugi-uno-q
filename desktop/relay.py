@@ -1,4 +1,4 @@
-"""The PC forwards MJPEG bytes, never classifies them or falls back to camera 0."""
+"""Convert the named external camera to JPEG. All recognition stays on UNO Q."""
 
 import base64
 import subprocess
@@ -104,16 +104,22 @@ class Relay:
                             "-f",
                             "dshow",
                             "-video_size",
-                            "640x480",
+                            "1280x720",
                             "-framerate",
-                            "30",
-                            "-vcodec",
-                            "mjpeg",
+                            "10",
+                            "-pixel_format",
+                            "yuyv422",
                             "-i",
                             "video=" + CAMERA,
                             "-an",
+                            "-vf",
+                            "scale=640:360:flags=area,format=yuvj420p",
                             "-c:v",
-                            "copy",
+                            "mjpeg",
+                            "-q:v",
+                            "3",
+                            "-threads",
+                            "2",
                             "-f",
                             "mjpeg",
                             "pipe:1",

@@ -9,10 +9,22 @@ from camera import MAX_FRAME, Camera
 from companion import Companion
 from direct import find_camera
 from gestures import Classifier, features, normalized
+from light import balance
 from matrix import Matrix
 from relay import Relay, images
 
 FRAME = b"\xff\xd8one\xff\xd9"
+
+
+def test_backlight_and_darkness():
+    dark = np.zeros((90, 160, 3), np.uint8)
+    assert balance(dark)[0] is None
+    dim = dark + 8
+    dim[30:50, 20:100] = 45
+    out, gain = balance(dim)
+    assert 1.2 < gain <= 4.5 and out.mean() > dim.mean() and out.max() < 255
+    light = dark + 124
+    assert balance(light)[0] is light
 
 
 def test_mcu_checks_and_timeout():
