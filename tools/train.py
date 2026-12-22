@@ -42,9 +42,7 @@ def train(inputs, output):
             x.append(features(pts, row["raw"], row["score"]))
             y.append(LABELS.get(row["label"], "other"))
     scaler = StandardScaler().fit(x)
-    model = LogisticRegression(
-        alpha=1 / 0.22, max_iter=1000, class_weight="balanced", random_state=0
-    )
+    model = LogisticRegression(alpha=4.55, max_iter=1000, random_state=0)
     model.fit(scaler.transform(x), y)
     # Fold feature standardization into a matrix product. No pickle or sklearn on board.
     weight = model.coef_ / scaler.scale_

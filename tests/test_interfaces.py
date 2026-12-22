@@ -184,6 +184,6 @@ def test_weight_contract_and_bad_landmarks():
     pts = np.arange(63).reshape(21, 3) * 0.01
     n = normalized(pts, 640, 480)
     flipped = normalized(pts * [-1, 1, 1], 640, 480)
-    assert len(clf.names) == 8 and clf.weight.shape == (8, 50)
+    assert len(clf.names) == 8 and clf.weight.shape == (8, 71)
     np.testing.assert_allclose(features(n, "None", 0.7), features(flipped, "None", 0.7))
     assert clf.predict(np.zeros((21, 3)), 640, 480, "Open_Palm", 0.99) == (None, 0)

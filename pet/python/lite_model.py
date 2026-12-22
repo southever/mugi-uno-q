@@ -1,4 +1,4 @@
-"""Build a MediaPipe Tasks bundle from the official LITE models in the ARM wheel.
+"""Keep the full palm detector and attach the official Lite landmark regressor.
 
 The original metadata defines input normalization and the ordering of the
 outputs. The lighter detectors in the Solutions package need it for Tasks.
@@ -39,14 +39,16 @@ def with_metadata(original, lite):
 
 def build(model, path):
     base = Path(mp.__file__).parent / "modules"
-    weights = {
-        "hand_detector.tflite": base / "palm_detection/palm_detection_lite.tflite",
-        "hand_landmarks_detector.tflite": base / "hand_landmark/hand_landmark_lite.tflite",
-    }
+    weights = base / "hand_landmark/hand_landmark_lite.tflite"
     with zipfile.ZipFile(model) as source:
         with zipfile.ZipFile(io.BytesIO(source.read("hand_landmarker.task"))) as hand:
             detector = bundle(
-                {name: with_metadata(hand.read(name), f) for name, f in weights.items()}
+                {
+                    "hand_detector.tflite": hand.read("hand_detector.tflite"),
+                    "hand_landmarks_detector.tflite": with_metadata(
+                        hand.read("hand_landmarks_detector.tflite"), weights
+                    ),
+                }
             )
         Path(path).write_bytes(
             bundle(

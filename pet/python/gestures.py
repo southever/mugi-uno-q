@@ -8,6 +8,7 @@ TIPS = np.array([4, 8, 12, 16, 20])
 FINGERS = np.arange(1, 21).reshape(5, 4)
 RAW = ("Open_Palm", "Closed_Fist", "Thumb_Up", "Thumb_Down", "Pointing_Up", "Victory", "ILoveYou")
 PAIRS = np.triu_indices(5, 1)
+THRESHOLD = 0.78
 
 
 def normalized(points, width, height):
@@ -32,8 +33,24 @@ def features(p, raw, score):
     pairs = np.linalg.norm(tips[:, None] - tips[None, :], axis=2)[PAIRS]
     thumb = np.linalg.norm(p[[5, 6, 9, 10, 13, 17]] - p[4], axis=1)
     prior = [score if raw == tag else 0.0 for tag in RAW]
+    # Relative fingertip position disambiguates shushing, pointing and the OK sign.
     return np.concatenate(
-        [wrist, ratio, straight, pairs, thumb, -tips[:, 1], tips[:, 2], p[9, 1:3], prior]
+        [
+            wrist,
+            ratio,
+            straight,
+            pairs,
+            thumb,
+            -tips[:, 1],
+            tips[:, 2],
+            p[9, 1:3],
+            prior,
+            np.abs(tips[:, 0]),
+            np.linalg.norm(tips[:, :2] - p[4, :2], axis=1)[1:],
+            p[TIPS - 1, 1],
+            np.linalg.norm(p[TIPS] - p[TIPS - 2], axis=1),
+            [np.linalg.norm(p[17] - p[5]), p[6, 1] - p[4, 1]],
+        ]
     )
 
 
@@ -87,7 +104,7 @@ class Classifier:
         best = int(scores.argmax())
         name = self.names[best]
         quality = float(scores[best])
-        if name == "other" or quality < 0.68:
+        if name == "other" or quality < THRESHOLD:
             return None, quality
         # Suppress a folded thumb and a sideways or downward thumb.
         if name == "thumb" and p[6, 1] - p[4, 1] < 0.30:
