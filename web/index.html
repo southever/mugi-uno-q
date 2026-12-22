@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>麦芽 · Mugi</title>
+  <style>{{STYLE}}</style>
+</head>
+<body data-mode="demo" data-online="no" data-scene="day">
+<main id="home">
+  <canvas id="world" aria-label="海风吹过草地，头顶嫩芽的小橘猫在等你"></canvas>
+  <header>
+    <button id="profile" class="tile" data-dialog="album" aria-label="麦芽的陪伴记录">
+      <canvas data-icon="pet"></canvas>
+      <span class="id"><strong>麦芽</strong><span class="bond"><canvas data-icon="heart"></canvas><b id="bond">0</b></span></span>
+    </button>
+    <div class="tools">
+      <button id="camera" class="tile" data-dialog="cameraPanel" aria-label="相机与隐私">
+        <i data-lucide="camera"></i><span id="cameraText">连接中</span>
+      </button>
+      <button id="scene" class="tile square" title="切换海岸时光" aria-label="切换海岸时光"><i data-lucide="sun"></i></button>
+      <button id="sound" class="tile square" title="开启音效" aria-label="开启音效" aria-pressed="false"><i data-lucide="volume-x"></i></button>
+      <button id="compact" class="tile square" title="置顶小窗" aria-label="置顶小窗"><i data-lucide="minimize-2"></i></button>
+      <button id="settings" class="tile square" data-dialog="boardPanel" title="设备设置" aria-label="设备设置"><i data-lucide="settings"></i></button>
+    </div>
+  </header>
+  <div id="speech" role="status"></div>
+  <button id="cat" aria-label="摸摸麦芽" data-act="pet"></button>
+  <button id="matrix" data-dialog="boardPanel" aria-label="查看开发板点阵">
+    <canvas id="pixels" width="130" height="80"></canvas>
+    <span><b id="led1"></b><span id="boardLabel">UNO Q</span><b id="led2"></b></span>
+  </button>
+  <div id="timer" hidden>
+    <button id="timeLeft" class="tile" data-dialog="timerPanel"><canvas data-icon="clock"></canvas><span>00:00</span></button>
+  </div>
+  <nav aria-label="跟麦芽玩">
+    <button class="tile" data-act="pet"><canvas data-icon="pet"></canvas>摸摸</button>
+    <button class="tile" data-act="fish"><canvas data-icon="fish"></canvas>喂鱼</button>
+    <button class="tile" data-act="yarn"><canvas data-icon="yarn"></canvas>毛线球</button>
+    <button class="tile" data-dialog="timerPanel"><canvas data-icon="focus"></canvas>专注</button>
+    <button class="tile" data-dialog="guide"><canvas data-icon="guide"></canvas>手势</button>
+  </nav>
+  <div id="toast" role="alert" hidden></div>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <section>
+    <div class="dialogHead"><h2 id="panelTitle"></h2><button id="close" aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <div id="guide" hidden>
+      <p id="guideHint">选一个动作试试。手掌朝向镜头，停一秒再放下。</p>
+      <div id="moves"></div>
+      <p class="note">把拇指和食指交叉比心，或伸出拇指、食指和小指。做同一个动作前，先把手放下约一秒。</p>
+      <button class="lineButton" data-dialog="cameraPanel"><i data-lucide="camera"></i>检查相机画面<i data-lucide="chevron-right"></i></button>
+    </div>
+    <div id="timerPanel" hidden>
+      <div id="startOptions">
+        <p id="timerHint"></p>
+        <div class="times">
+          <button class="tile" data-act="focus" data-time="60">1 分钟</button>
+          <button class="tile" data-act="focus" data-time="300">5 分钟</button>
+          <button class="tile" data-act="focus" data-time="900">15 分钟</button>
+          <button class="tile warm" data-act="focus" data-time="1500">25 分钟</button>
+          <button class="tile" data-act="focus" data-time="2700">45 分钟</button>
+          <button class="tile" data-act="focus" data-time="3600">60 分钟</button>
+        </div>
+        <button class="lineButton" data-act="focus" data-time="10"><canvas data-icon="clock"></canvas>试看 10 秒，不计入记录</button>
+      </div>
+      <div id="ongoing" hidden>
+        <div class="bigTime" id="countdown"></div>
+        <p>计时结束时，麦芽会放烟花。提前结束不会计入记录。</p>
+        <div class="choices"><button class="tile" data-act="cancel">提前结束</button><button class="tile warm" data-close>继续专注</button></div>
+      </div>
+    </div>
+    <div id="cameraPanel" hidden>
+      <div class="row"><strong id="feedLabel">外接相机</strong><button id="privacy" class="toggle" role="switch" aria-checked="false" aria-label="允许视觉识别"><span></span></button></div>
+      <p id="feedHint"></p>
+      <div id="viewer" hidden><img id="feed" alt="外接相机镜像预览" hidden><span id="feedStatus">等待实时画面</span></div>
+      <button class="tile wide" id="showFeed">查看实时画面</button>
+      <div id="liveInfo" class="note"></div>
+      <p class="note" id="privacyNote"></p>
+      <button class="lineButton" data-dialog="guide"><canvas data-icon="guide"></canvas>手势图鉴<i data-lucide="chevron-right"></i></button>
+    </div>
+    <div id="boardPanel" hidden>
+      <div class="screen">
+        <canvas id="largePixels" width="130" height="80"></canvas>
+        <div><strong id="deviceTitle"></strong><p id="deviceText"></p></div>
+      </div>
+      <div class="row"><label for="brightness">点阵亮度</label><div><input id="brightness" type="range" min="1" max="7" value="5"><output id="level">5</output></div></div>
+      <div class="row"><span>彩色指示灯</span><button id="color" class="toggle" role="switch" aria-label="彩色指示灯" aria-checked="true"><span></span></button></div>
+      <div class="row"><span>海岸时光</span><select id="sceneChoice" aria-label="海岸时光"><option value="auto">随本地时间</option><option value="day">晴日</option><option value="dusk">黄昏</option><option value="night">星夜</option></select></div>
+      <p class="note" id="boardNote"></p>
+      <button class="lineButton" data-dialog="cameraPanel"><i data-lucide="camera"></i>相机与隐私<i data-lucide="chevron-right"></i></button>
+      <button class="lineButton" id="smallChoice"><i data-lucide="minimize-2"></i><span>置顶小窗</span></button>
+    </div>
+    <div id="album" hidden>
+      <div class="record"><canvas data-icon="sprout"></canvas><strong id="nickname"></strong></div>
+      <div class="row">亲密度<strong id="points"></strong></div>
+      <div class="row">一起专注<strong id="totalTime"></strong></div>
+      <p id="explain" class="note"></p>
+      <h3>最近的互动</h3>
+      <div id="recent"></div>
+    </div>
+  </section>
+</dialog>
+<script>{{APP}}</script>
+</body>
+</html>

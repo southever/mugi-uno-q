@@ -1,5 +1,18 @@
 {
+  "name": "mugi-uno-q",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "spec": "openspec"
+  },
   "devDependencies": {
-    "@fission-ai/openspec": "2.4.2"
+    "@fission-ai/openspec": "2.4.2",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "@fontsource/fusion-pixel-12px-proportional-sc": "5.3.1",
+    "kontra": "10.0.2",
+    "lucide": "1.94.0"
   }
 }
